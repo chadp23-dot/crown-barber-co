@@ -643,7 +643,7 @@
           <div class="rule"></div>
           <p class="lede">Pick your service and your time, and build your booking request right here. Copy it, bring it with you, and we will take it from there. Or skip the form entirely and just walk in.</p>
 
-          <form class="book-card" id="bookForm" novalidate>
+          <form action="https://formsubmit.co/chadp23@gmail.com" method="POST" class="book-card" id="bookForm" novalidate>
             <div class="field-row">
               <div class="field">
                 <label for="f-name">Your name</label>
@@ -801,6 +801,7 @@
           try {
             niceDate = new Date(dateVal + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
           } catch (err) {}
+          sendLeadCopy('Crown Barber Co.', 'New booking request from Crown Barber Co.: ' + name, {Name:name, Service:service, When:niceDate + ', ' + time.toLowerCase(), Notes:notes});
           requestText = 'Booking request for Crown Barber Co.\n' +
             'Name: ' + name + '\n' +
             'Service: ' + service + '\n' +
@@ -848,5 +849,51 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
       })();
     </script>
-  </body>
+  
+<script>
+/* Lead delivery: email copy plus a held backup copy, so a request is
+   never lost if one path has an off day. */
+function sendLeadCopy(site, subject, fields){
+  var backup = new URLSearchParams();
+  backup.append("entry.352002762", site);
+  backup.append("entry.924682937", fields.Name || fields.name || "");
+  backup.append("entry.1775363810", fields.Contact || fields.contact || fields.Phone || fields.phone || fields.Email || fields.email || "");
+  backup.append("entry.455960284", Object.keys(fields).map(function(k){ return k + ": " + fields[k]; }).join("\n"));
+  var held = fetch("https://docs.google.com/forms/d/e/1FAIpQLSdEJhJ0q9ebuDiMkoEMeEXvPfKIYoY_2sV04X8zb50lu_VXyw/formResponse", {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:backup.toString()}).then(function(){ return true; }).catch(function(){ return false; });
+  var payload = {};
+  Object.keys(fields).forEach(function(k){ payload[k] = fields[k]; });
+  payload._subject = subject; payload._template = "table"; payload._captcha = "false";
+  var mailed = fetch("https://formsubmit.co/ajax/chadp23@gmail.com", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify(payload)}).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  return Promise.all([held, mailed]).then(function(r){ return r[0] || r[1]; });
+}
+function sendBackupCopy(site, fields){
+  var backup = new URLSearchParams();
+  backup.append("entry.352002762", site);
+  backup.append("entry.924682937", fields.Name || fields.name || "");
+  backup.append("entry.1775363810", fields.Contact || fields.contact || fields.Phone || fields.phone || fields.Email || fields.email || "");
+  backup.append("entry.455960284", Object.keys(fields).map(function(k){ return k + ": " + fields[k]; }).join("\n"));
+  return fetch("https://docs.google.com/forms/d/e/1FAIpQLSdEJhJ0q9ebuDiMkoEMeEXvPfKIYoY_2sV04X8zb50lu_VXyw/formResponse", {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:backup.toString()}).then(function(){ return true; }).catch(function(){ return false; });
+}
+</script>
+
+<style>/* audit-dec8-tabs: signature side tabs */
+.audit-tab{position:fixed;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;background:#141414;color:#fff;text-decoration:none;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:14px 7px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.audit-tab .vt{writing-mode:vertical-rl;line-height:1;white-space:nowrap}
+.audit-tab .arr{font-size:14px;line-height:1}
+.audit-tab-l{left:0;border-radius:0 10px 10px 0}
+.audit-tab-r{right:0;border-radius:10px 0 0 10px}
+</style>
+<a class="audit-tab audit-tab-l" href="#book" aria-label="Book Now, jump to the action section"><span class="vt">Book Now</span><span class="arr" aria-hidden="true">&#8595;</span></a>
+<a class="audit-tab audit-tab-r" href="#top" aria-label="Back to top"><span class="arr" aria-hidden="true">&#8593;</span><span class="vt">Back To Top</span></a>
+
+<style>/* audit-dec8-clearance: keep words clear of the fixed side tabs */
+@media (max-width:900px){
+  section{padding-left:54px!important;padding-right:54px!important;box-sizing:border-box!important}
+  .hero{padding-left:54px!important;padding-right:54px!important;box-sizing:border-box!important}
+  .wrap{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+}
+</style>
+<style>/* audit-dec8-fix2 */@media (max-width:900px){#backToTop,#toTop,.back-to-top,.backtotop{display:none!important}}</style>
+<style>/* audit-dec8-desk */#backToTop,#toTop,.back-to-top,.backtotop{display:none!important}</style>
+</body>
 </html>
